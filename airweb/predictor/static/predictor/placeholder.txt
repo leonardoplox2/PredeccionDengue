@@ -1,0 +1,1 @@
+Coloca tu archivo de imagen aquí (por ejemplo, dengue.png) para que Django pueda servirlo estáticamente.

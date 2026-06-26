@@ -1,0 +1,575 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predicción Dengue Perú — CDC Intelligence</title>
+    <!-- Bootstrap 5.3.0 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 24, 39, 0.6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --primary-gradient: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%);
+            --accent-cyan: #22d3ee;
+            --accent-purple: #c084fc;
+            --color-grave: #f43f5e;
+            --color-alarma: #fb923c;
+            --color-sin-alarma: #10b981;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(rgba(11, 15, 25, 0.85), rgba(11, 15, 25, 0.85)),
+                url("{% static 'predictor/hospital.avif' %}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: rgba(11, 15, 25, 0.8) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: var(--text-secondary) !important;
+            transition: color 0.2s ease;
+            position: relative;
+            padding: 0.5rem 1rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-primary) !important;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 1rem;
+            right: 1rem;
+            height: 2px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            color: var(--accent-purple);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .title-gradient {
+            background: linear-gradient(135deg, #ffffff 30%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lead-text {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin: 0 auto 2.5rem auto;
+        }
+
+        /* Formulario Premium */
+        .form-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: rgba(168, 85, 247, 0.5);
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.15);
+            color: var(--text-primary);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .form-select option {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+        }
+
+        .form-group-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-predict {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            padding: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.25);
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(168, 85, 247, 0.4);
+            opacity: 0.95;
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        /* Panel de Resultados */
+        .results-wrapper {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            height: 100%;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .result-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .model-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+        }
+
+        .prediction-value {
+            font-weight: 800;
+            font-size: 1.25rem;
+            line-height: 1.3;
+            margin-bottom: 1.25rem;
+        }
+
+        .text-grave { color: var(--color-grave); }
+        .text-alarma { color: var(--color-alarma); }
+        .text-sin-alarma { color: var(--color-sin-alarma); }
+
+        .progress-container {
+            margin-top: 1rem;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .progress-bar-custom {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .bg-fill-grave { background: var(--color-grave); }
+        .bg-fill-alarma { background: var(--color-alarma); }
+        .bg-fill-sin-alarma { background: var(--color-sin-alarma); }
+
+        /* Panel de Información Clínica y del Proyecto */
+        .info-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .info-header {
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-paragraph {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .severity-guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .severity-item {
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 4px solid transparent;
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+
+        .severity-item.grave { border-left-color: var(--color-grave); }
+        .severity-item.alarma { border-left-color: var(--color-alarma); }
+        .severity-item.sin-alarma { border-left-color: var(--color-sin-alarma); }
+
+        .severity-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .severity-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 1.5rem;
+        }
+
+        .field-item strong {
+            color: var(--text-primary);
+        }
+        
+        .field-item span {
+            color: var(--text-secondary);
+            display: block;
+            margin-top: 0.15rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark mb-5">
+        <div class="container-fluid justify-content-between">
+            <span class="navbar-brand mb-0 h1 fs-4">CDC PERÚ INTELLIGENCE</span>
+            <div class="d-flex gap-2">
+                <a href="/" class="nav-link">Predicción Titanic</a>
+                <a href="/dengue/" class="nav-link active">Predicción Dengue</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="main-card">
+                    
+                    <!-- Ilustración de Predicción de Dengue -->
+                    <div class="mb-4 text-center">
+                        <img src="{% static 'predictor/dengue.png' %}" alt="Visualización Dengue" class="img-fluid rounded-4 shadow-sm" style="max-height: 220px; width: 100%; max-width: 500px; object-fit: cover; border: 1px solid rgba(255,255,255,0.08); display: inline-block;" onerror="this.style.display='none'">
+                    </div>
+
+                    <div class="text-center">
+                        <div class="section-badge">Modelos de Machine Learning</div>
+                        <h1 class="title-gradient">Predicción de Severidad del Dengue</h1>
+                        <p class="lead-text">
+                            Introduce los datos geotemporales y del paciente para calcular la probabilidad de la clasificación clínica del Dengue mediante Red Neuronal y Árbol de Decisiones.
+                        </p>
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <!-- Datos Geotemporales -->
+                            <div class="col-md-6">
+                                <div class="form-group-title">Datos Geotemporales</div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Departamento de Infección</label>
+                                    <select name="departamento" class="form-select" required>
+                                        <option value="">Seleccione Departamento</option>
+                                        {% for dep in departamentos %}
+                                        <option value="{{ dep }}">{{ dep }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label">Año</label>
+                                        <input type="number" name="ano" class="form-control" min="2000" max="2024"
+                                            placeholder="Ej. 2023" required>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label">Semana Epid. (1-52)</label>
+                                        <input type="number" name="semana" class="form-control" min="1" max="52" 
+                                            placeholder="Ej. 15" required>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Código DIRESA (Dirección de Salud)</label>
+                                    <input type="number" name="diresa" class="form-control" placeholder="Ej. 16" required>
+                                </div>
+                            </div>
+
+                            <!-- Datos del Paciente -->
+                            <div class="col-md-6">
+                                <div class="form-group-title">Datos del Paciente</div>
+
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label">Edad</label>
+                                        <input type="number" name="edad" class="form-control" min="0" max="120" 
+                                            placeholder="Ej. 30" required>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label">Unidad de Edad</label>
+                                        <select name="tipo_edad" class="form-select" required>
+                                            <option value="">Seleccione</option>
+                                            <option value="A">A — Años</option>
+                                            <option value="M">M — Meses</option>
+                                            <option value="D">D — Días</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label">Sexo</label>
+                                    <select name="sexo" class="form-select" required>
+                                        <option value="">Seleccione Sexo</option>
+                                        <option value="M">Masculino</option>
+                                        <option value="F">Femenino</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-predict btn-lg">
+                                Ejecutar Predicción de Severidad
+                            </button>
+                        </div>
+                    </form>
+
+                    {% if error %}
+                    <div class="alert alert-danger mt-4 bg-transparent border-danger text-danger">
+                        <strong>Error de Ejecución:</strong> {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Resultados del Modelo -->
+                    {% if resultado_red %}
+                    <div class="results-wrapper">
+                        <h4 class="text-center mb-4 font-weight-bold" style="color: var(--accent-cyan)">Resultados del Análisis Predictivo</h4>
+                        
+                        <div class="row g-4">
+                            <!-- Tarjeta Red Neuronal -->
+                            <div class="col-md-6">
+                                <div class="result-card">
+                                    <div class="model-name">Red Neuronal Artificial</div>
+                                    <div class="prediction-value 
+                                        {% if 'GRAVE' in resultado_red %}text-grave
+                                        {% elif 'ALARMA' in resultado_red %}text-alarma
+                                        {% else %}text-sin-alarma{% endif %}">
+                                        {{ resultado_red }}
+                                    </div>
+                                    <div class="progress-container">
+                                        <div class="progress-info">
+                                            <span>Confianza de Predicción</span>
+                                            <span>{{ probabilidad_red }}%</span>
+                                        </div>
+                                        <div class="progress-bar-custom">
+                                            <div class="progress-fill 
+                                                {% if 'GRAVE' in resultado_red %}bg-fill-grave
+                                                {% elif 'ALARMA' in resultado_red %}bg-fill-alarma
+                                                {% else %}bg-fill-sin-alarma{% endif %}" 
+                                                style="width: {{ probabilidad_red }}%">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tarjeta Árbol de Decisiones -->
+                            <div class="col-md-6">
+                                <div class="result-card">
+                                    <div class="model-name">Árbol de Decisiones (CART)</div>
+                                    <div class="prediction-value 
+                                        {% if 'GRAVE' in resultado_arbol %}text-grave
+                                        {% elif 'ALARMA' in resultado_arbol %}text-alarma
+                                        {% else %}text-sin-alarma{% endif %}">
+                                        {{ resultado_arbol }}
+                                    </div>
+                                    <div class="progress-container">
+                                        <div class="progress-info">
+                                            <span>Confianza de Predicción</span>
+                                            <span>{{ probabilidad_arbol }}%</span>
+                                        </div>
+                                        <div class="progress-bar-custom">
+                                            <div class="progress-fill 
+                                                {% if 'GRAVE' in resultado_arbol %}bg-fill-grave
+                                                {% elif 'ALARMA' in resultado_arbol %}bg-fill-alarma
+                                                {% else %}bg-fill-sin-alarma{% endif %}" 
+                                                style="width: {{ probabilidad_arbol }}%">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Panel Informativo de la Predicción -->
+                    <div class="info-card">
+                        <div class="info-header">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-info-circle-fill" viewBox="0 0 16 16">
+                                <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2"/>
+                            </svg>
+                            Sobre esta plataforma predictiva
+                        </div>
+                        <p class="info-paragraph">
+                            Esta herramienta utiliza dos modelos avanzados de Inteligencia Artificial (Redes Neonales Densas y un Clasificador de Árbol de Decisiones) entrenados con la data oficial de vigilancia epidemiológica histórica de los últimos 24 años del <strong>Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC Perú)</strong>. Su objetivo es clasificar oportunamente el nivel de gravedad de un caso probable de Dengue de acuerdo a factores temporales, ubicación del brote y demografía del paciente.
+                        </p>
+
+                        <div class="info-header">
+                            Guía de Niveles de Severidad (Clasificación OMS / MINSA)
+                        </div>
+                        <div class="severity-guide-grid">
+                            <div class="severity-item sin-alarma">
+                                <div class="severity-title text-sin-alarma">Dengue Sin Signos de Alarma</div>
+                                <div class="severity-desc">
+                                    Casos caracterizados por fiebre moderada/alta acompañada de dolor de cabeza, dolor muscular/articular, náuseas o erupciones cutáneas leves. El manejo suele ser sintomático y ambulatorio.
+                                </div>
+                            </div>
+                            <div class="severity-item alarma">
+                                <div class="severity-title text-alarma">Dengue Con Signos de Alarma</div>
+                                <div class="severity-desc">
+                                    Presenta dolor abdominal intenso y continuo, vómitos persistentes, acumulación clínica de líquidos, sangrado de mucosas o letargo. Requiere hospitalización obligatoria y monitoreo.
+                                </div>
+                            </div>
+                            <div class="severity-item grave">
+                                <div class="severity-title text-grave">Dengue Grave</div>
+                                <div class="severity-desc">
+                                    Emergencia médica caracterizada por shock debido a la pérdida grave de plasma, dificultad respiratoria, sangrados severos activos o daño multiorgánico grave (hígado, cerebro, riñones).
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="fields-grid">
+                            <div class="field-item">
+                                <strong>Geotemporal</strong>
+                                <span>Predice según la recurrencia histórica de brotes de dengue en el departamento de probable infección, el año actual y la semana epidemiológica exacta del brote.</span>
+                            </div>
+                            <div class="field-item">
+                                <strong>Edad y Sexo</strong>
+                                <span>La respuesta inmune y susceptibilidad varían sustancialmente entre grupos etarios (lactantes, niños, adultos mayores) y género biológico.</span>
+                            </div>
+                            <div class="field-item">
+                                <strong>DIRESA</strong>
+                                <span>Dirección Regional de Salud. El código mapea el centro jurisdiccional de salud pública encargado de la recolección, rastreo y respuesta clínica frente al brote.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
